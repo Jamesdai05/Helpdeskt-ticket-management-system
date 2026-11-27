@@ -21,7 +21,7 @@ const LoginForm = () => {
     useEffect(() => {
         if (state.success) {
             toast.success(state.message);
-            router.replace("/tickets/mine");
+            router.replace("/tickets");
         } else if(state.message){
             toast.error(state.message)
         }

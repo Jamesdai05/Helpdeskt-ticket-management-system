@@ -2,7 +2,7 @@
 "sever-only";
 
 import "dotenv/config";
-import { prisma } from "./prisma";
+import {prisma} from "./prisma"
 import data from "@/db/data.json";
 import { users } from "@/db/user";
 import bcrypt from "bcryptjs";

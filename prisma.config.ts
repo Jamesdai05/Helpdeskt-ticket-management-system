@@ -8,7 +8,7 @@ export default defineConfig({
 
     migrations: {
         path: "prisma/migrations",
-        seed: "npx tsx prisma/seed.ts",
+        seed: "npx tsx src/db/seed.ts",
     },
 
     datasource: {
