@@ -4,17 +4,25 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/db/prisma";
 import { getCurrentUser } from "@/actions/currentUser";
 import { logEvent } from "@/utils/sentry";
+import { requireAuth } from "../auth";
 
 // Read-only data access for tickets.
 // Kept out of "use server" files so these are NOT exposed as public server-action endpoints.
 
 export async function getTickets() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireAuth();
 
   try {
     const tickets = await prisma.ticket.findMany({
-      where: { userId: user.id },
+      where: { ...(user.role !== "ADMIN" && { userId: user.id }) },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          }
+      }},
       orderBy: { createdAt: "desc" },
     });
 
@@ -22,7 +30,7 @@ export async function getTickets() {
     return tickets;
   } catch (error) {
     logEvent("Failed to fetch ticket list", "ticket", {}, "error", error);
-    return [];
+    throw error;
   }
 }
 
@@ -37,8 +45,8 @@ export async function getTicketById(id: string) {
 
   try {
     // Filter by owner: someone else's ticket looks the same as a missing one.
-    const ticket = await prisma.ticket.findFirst({
-      where: { id: ticketId, userId: user.id },
+    const ticket = await prisma.ticket.findUnique({
+      where: { id: ticketId, ...(user.role !== "ADMIN" && { userId: user.id }) },
     });
 
     if (!ticket) {
