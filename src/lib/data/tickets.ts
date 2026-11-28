@@ -56,6 +56,6 @@ export async function getTicketById(id: string) {
     return { success: true, message: "Successfully get the data", ticket };
   } catch (error) {
     logEvent("Error in fetching ticket", "ticket", { ticketId }, "error", error);
-    return { success: false, message: "Error in the ticket fetching.", ticket: null };
+    throw error;
   }
 }
