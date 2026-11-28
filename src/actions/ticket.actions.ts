@@ -5,39 +5,37 @@ import { logEvent } from "@/utils/sentry";
 import { prisma } from "@/db/prisma";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/actions/currentUser";
+// import { getCurrentUser } from "@/actions/currentUser";
+import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-
+import { ticketSchema, type TicketData } from "@/lib/data/ticket.schema";
+import z from "zod";
 
 type ResponseRe = {
   success: boolean;
   message: string;
+  errors?: Partial<Record<keyof TicketData, string[]>>;
 };
 
-export async function createTicket(prevState: ResponseRe, formdata: FormData): Promise<ResponseRe> {
+export async function createTicket(prevState: ResponseRe, formData: FormData): Promise<ResponseRe> {
+  const user = await requireAuth();
+
+  const result = ticketSchema.safeParse({
+    subject: formData.get("subject"),
+    description: formData.get("description"),
+    priority: formData.get("priority"),
+  });
+
+  if (!result.success) {
+    const { fieldErrors } = z.flattenError(result.error);
+
+    logEvent("Ticket data validation falied.", "ticket", {}, "warning");
+    return { success: false, message: "Falied to validate the ticket data.", errors: fieldErrors };
+  }
+
+  const { subject, description, priority } = result.data;
+
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      logEvent("Unauthorized ticket creation attempt", "auth", {}, "warning");
-      return { success: false, message: "Please log in first!" };
-    }
-
-    const subject = formdata.get("subject") as string;
-    const description = formdata.get("description") as string;
-    const priority = formdata.get("priority") as string;
-    // below for error testing.
-    // throw new Error("simulated prisma error!")
-    if (!subject || !description || !priority) {
-      //here the info status of the sentry message for dubugging
-      logEvent(
-        "Validation Error: Missing fields",
-        "ticket",
-        { hasSubject: !!subject, hasDescription: !!description, hasPriority: !!priority },
-        "warning"
-      );
-      return { success: false, message: "All fields are required!" };
-    }
-
     // creation of ticket
     const ticket = await prisma.ticket.create({
       data: {
@@ -64,7 +62,7 @@ export async function createTicket(prevState: ResponseRe, formdata: FormData): P
     logEvent(
       "Ticket creation failed",
       "ticket",
-      { priority: formdata.get("priority") }, // no user-entered text
+      { priority: formData.get("priority") }, // no user-entered text
       "error",
       error
     );
@@ -77,30 +75,38 @@ export async function editTicketById(
   prevState: ResponseRe,
   formData: FormData
 ): Promise<ResponseRe> {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-
-  const subject = formData.get("subject") as string;
-  const description = formData.get("description") as string;
-  const priority = formData.get("priority") as string;
+  const user = await requireAuth();
 
   const ticketId = Number(id);
 
-  // console.log("Ticket ID:", id);
-  // console.log("Form Data:", Object.fromEntries(formData.entries()));
-  if (!Number.isSafeInteger(ticketId) || ticketId<0) {
+  if (!Number.isSafeInteger(ticketId) || ticketId < 0) {
     return { success: false, message: "Invalid ticket id." };
   }
 
-  if (!subject?.trim() || !description.trim() || !priority) {
-    logEvent("All fields are required.", "ticket", {ticketId}, "warning");
-    return { success: false, message: "Ticket creation failed." };
+  //input validatin
+  const result = ticketSchema.safeParse({
+    subject: formData.get("subject"),
+    description: formData.get("description"),
+    priority:formData.get("priority"),
+  })
+
+  if (!result.success) {
+    const { fieldErrors } = z.flattenError(result.error);
+
+    logEvent("Ticket data validation failed.", "ticket", { ticketId }, "warning");
+
+    return {
+      success: false,
+      message: "Ticket data validation failed.",
+      errors:fieldErrors,
+    }
   }
 
-  try {
+  const { subject, description, priority } = result.data;
 
-    const ticket= await prisma.ticket.update({
-      where: { id: Number(id),userId:user.id }, // add the id and userId as the filter
+  try {
+    const ticket = await prisma.ticket.update({
+      where: { id: ticketId, userId: user.id }, // add the id and userId as the filter
       data: {
         subject,
         description,
@@ -108,13 +114,12 @@ export async function editTicketById(
       },
     });
     if (!ticket) {
-      return { success: false, message: "No ticket are found!" };
+      return { success: false, message: "No ticket are found or access denied! " };
     }
   } catch (err) {
     console.error("Error in updating the ticket", err);
     return { success: false, message: "Ticket failed to update." };
   }
-
   revalidatePath("/tickets");
   revalidatePath(`/tickets/${id}`);
   redirect(`/tickets/${id}`);
@@ -126,29 +131,25 @@ export async function closeTheTicketById(
   _formData?: FormData
 ): Promise<ResponseRe> {
   try {
-    const user = await getCurrentUser();
-  if (!user) {
-    // redirect("/login");
-    return { success: false, message: "Please log in first!" };
-   };
+    const user = await requireAuth();
 
-  const ticketId = Number(id);
+    const ticketId = Number(id);
 
-  if (!Number.isSafeInteger(ticketId) || ticketId < 0) {
-    logEvent("Invalid ticket id", "ticket", {}, "warning");
-    return { success: false, message: "Invalid ticket id." };
-  }
+    if (!Number.isSafeInteger(ticketId) || ticketId <= 0) {
+      logEvent("Invalid ticket id", "ticket", {}, "warning");
+      return { success: false, message: "Invalid ticket id." };
+    }
 
     const ticket = await prisma.ticket.update({
       where: {
         id: ticketId,
         userId: user.id,
         status: {
-          not: "closed"
-        }
+          not: "closed",
+        },
       },
       data: {
-        status: "closed"
+        status: "closed",
       },
     });
 
