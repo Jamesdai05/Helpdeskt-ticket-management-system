@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { logEvent } from "@/utils/sentry";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/actions/currentUser";
+import { notFound } from "next/navigation";
 
 
 // type AuthTokenPayload = {
@@ -98,7 +99,8 @@ const requireAdmin = async () => {
   const user = await requireAuth();
 
   if (user.role !== "ADMIN") {
-    redirect("/tickets");
+    notFound();
+    // redirect("/tickets");
   }
 
   return user;
