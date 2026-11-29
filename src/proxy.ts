@@ -1,16 +1,18 @@
 import { NextResponse, NextRequest } from "next/server";
 
 const proxy = async (request: NextRequest) => {
-  const token = await request.cookies.get("auth-token");
+  const token = await request.cookies.get("auth-token")?.value;
 
   if (!token) {
-    return NextResponse.redirect(
-      new URL("/login", request.url)
-    );
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("from", request.nextUrl.pathname); // so you can send them back after login
+    return NextResponse.redirect(loginUrl);
   };
   return NextResponse.next(); //move to next middleware
 };
 
 export const config = {
-  match:["admin/:path*"],
-}
+  matcher:["/admin/:path*"],
+};
+
+export default proxy;
