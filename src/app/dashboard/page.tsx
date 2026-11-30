@@ -40,11 +40,18 @@ const DashboardPage = async () => {
             </span>
           </Link>
         </div>
-        <ul className="space-y-2 rounded-sm">
-          {recentTickets.map((ticket) => (
-            <TicketItem key={ticket.id} ticket={ticket} />
-          ))}
-        </ul>
+        <div>
+          <div className="grid grid-cols-4 gap-6 items-center place-center">
+            <p className="font-bold col-span-2 text-slate-200">Subject</p>
+            <p className="font-bold text-slate-200">Status</p>
+            <p className="font-bold text-slate-200">CreatedBy</p>
+          </div>
+          <ul className="space-y-2 rounded-sm">
+            {recentTickets.map((ticket) => (
+              <TicketItem key={ticket.id} ticket={ticket} user={user} />
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   );

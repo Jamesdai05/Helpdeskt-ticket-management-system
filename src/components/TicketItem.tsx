@@ -1,12 +1,11 @@
+import type { Ticket, User } from "@/generated/prisma/client";
+
 type TicketItemProps = {
-  ticket: {
-    id: number;
-    subject: string;
-    status: string;
-  };
+  ticket: Pick<Ticket, "status" | "subject" | "id">;
+  user: Pick<User,"name">;
 }
 
-const TicketItem = ({ ticket }: TicketItemProps) => {
+const TicketItem = ({user,ticket }: TicketItemProps) => {
   const { status, subject, id } = ticket;
   // console.log(status);
 
@@ -25,12 +24,13 @@ const TicketItem = ({ ticket }: TicketItemProps) => {
   }
 
   return (
-    <li className="flex justify-between items-center border border-gray-500 showdow-sm p-1 rounded-sm">
-      <div className="bg-white">
+    <li className="grid grid-cols-4 gap-6 border border-gray-500 showdow-sm p-1 rounded-sm">
+      <div className="bg-white col-span-2">
         <h5 className="text-lg">{subject}</h5>
         <p className="text-slate-500 text-sm">TicketID {id}</p>
       </div>
       <p style={style}>{label}</p>
+      <p>By:{user.name.split(" ")[0]}</p>
       </li>
 
   )
