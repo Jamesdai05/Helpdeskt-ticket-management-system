@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { Plus } from "lucide-react"
-import { requireAuth } from "@/lib/auth";
+import { ArrowRight, Plus } from "lucide-react"
+import {getUserDashboardData} from "@/actions/dashboard"
+import TicketStats from "@/components/TicketStats";
+import TicketItem from "@/components/TicketItem";
 
 const DashboardPage = async() => {
 
-  const user = await requireAuth();
+  const { user,total, closed, open, recentTickets } = await getUserDashboardData();
 
   return (
-    <div className="min-h-screen max-w-2xl px-4 items-center bg-blue-50 flex flex-col mx-auto">
+    <div className="min-h-screen max-w-5xl px-4 items-center flex flex-col mx-auto gap-6 mt-10">
       <section className="w-full title flex justify-between items-center">
         <div>
           <h1 className="text-bolder text-2xl">Welcome back,{user.name}!</h1>
@@ -17,14 +19,23 @@ const DashboardPage = async() => {
         </div>
         <Link
           href="/tickets/new"
-          className="bg-blue-600 rounded-md flex items-center text-white px-2 py-1 text-md"
+          className="bg-blue-600 rounded-md flex items-center text-white px-4 py-2 text-md"
         >
           <Plus size={18}/>
           <span>New Ticket</span>
         </Link>
       </section>
-      <section className="grid grid-cols-12 gap-4">
-
+      <section className="w-full grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <TicketStats total={total} closed={closed} open={open} />
+      </section>
+      <section className="w-full bg-white rounded-md p-6">
+        <div className="flex justify-between items-center">
+          <h2 className="font-semibold text-xl">Recent Tickets</h2>
+          <Link href={"/tickets"} className="text-sm text-blue-400 hover:text-blue-600 hover:underline">View All Tickets <ArrowRight size={6} /></Link>
+        </div>
+        {recentTickets.map(ticket => (
+          <TicketItem key={ticket.id} ticket={ticket} />
+        ))}
       </section>
     </div>
   );

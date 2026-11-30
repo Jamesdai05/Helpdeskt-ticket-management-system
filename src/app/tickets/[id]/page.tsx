@@ -61,7 +61,7 @@ const TicketDetailsPage = async (props: { params: Promise<{ id: string }> }) => 
               Edit
             </Link>
           </div>
-          <CloseTicketButton ticketId={ticket.id} isClosed={ticket.status==="closed"} />
+          <CloseTicketButton ticketId={ticket.id} isClosed={ticket.status==="CLOSE"} />
         </div>
       </div>
     </>

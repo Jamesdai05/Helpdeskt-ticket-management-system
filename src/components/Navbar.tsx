@@ -25,7 +25,7 @@ const Navbar = () => {
             alt="QuickTicket logo"
             width={40}
             height={40}
-            priority
+            // priority
             className="size-10 rounded-md"
           />
           <span className="text-xl tracking-tight">QuickTicket</span>

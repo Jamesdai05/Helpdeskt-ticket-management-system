@@ -42,9 +42,9 @@ const NewTicketForm = () => {
                     // required
                 />
                 <select name="priority" id="priority" className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" defaultValue="Low">
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
                 </select>
                 <button className="w-full bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 p-3 text-white text-xl">Submit</button>
             </form>

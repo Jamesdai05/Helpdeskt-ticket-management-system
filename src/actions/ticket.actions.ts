@@ -130,9 +130,9 @@ export async function closeTheTicketById(
   _prevState: ResponseRe,
   _formData?: FormData
 ): Promise<ResponseRe> {
-  try {
-    const user = await requireAuth();
 
+  const user = await requireAuth();
+  try {
     const ticketId = Number(id);
 
     if (!Number.isSafeInteger(ticketId) || ticketId <= 0) {
@@ -140,21 +140,21 @@ export async function closeTheTicketById(
       return { success: false, message: "Invalid ticket id." };
     }
 
-    const ticket = await prisma.ticket.update({
+    const tickets = await prisma.ticket.updateMany({
       where: {
         id: ticketId,
         userId: user.id,
         status: {
-          not: "closed",
+          not: "CLOSE",
         },
       },
       data: {
-        status: "closed",
+        status: "CLOSE",
       },
     });
 
-    if (!ticket) {
-      return { success: false, message: "Ticket not found!" };
+    if (tickets.count===0) {
+      return { success: false, message: "Ticket not found or already closed!" };
     }
   } catch (e) {
     console.error("Error occurred during update", e);
@@ -162,6 +162,7 @@ export async function closeTheTicketById(
   }
 
   revalidatePath("/tickets");
+  revalidatePath("/dashboard");
   revalidatePath(`/tickets/${id}`);
   // redirect("/tickets")
   return { success: true, message: "Ticket has been closed." };

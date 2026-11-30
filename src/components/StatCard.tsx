@@ -1,18 +1,26 @@
 import { Ticket } from "lucide-react"
+import type { LucideIcon } from "lucide-react";
 
-const StatCard = () => {
+type StatCardProps = {
+  title: string;
+  value: number;
+  description: string;
+  icon: LucideIcon;
+  color: string;
+};
+
+const StatCard = ({title,value,description,icon:Icon,color}:StatCardProps) => {
   return (
-    <div className="flex flex-col gap-3 px-4 py-6">
-      <div className="bg-slate-100 p-2">
-        <Ticket size={18} />
+    <div className="min-w-75 border border-slate-200 bg-white shadow-sm p-5 rounded">
+      <div className="flex flex-col gap-4">
+        <div className="text-sm font-medium text-slate-600">{title}</div>
+        <div className={`rounded-lg p-3 ${color}`}>
+          <Icon size={24} />
+        </div>
       </div>
-      <div className="total text-md text-slate-200">
-        Total Tickets
-      </div>
-      <div className="text-lg text-bold">
-        count
-      </div>
+      <p className="mt-4 text-2xl">{value}</p>
+      <p className="mt-2 text-md font-bold">{description}</p>
     </div>
-  )
+  );
 }
 export default StatCard

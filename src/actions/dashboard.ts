@@ -34,6 +34,7 @@ export const getUserDashboardData = async () => {
   ]);
 
   return {
+    user,
     total,
     closed,
     open,
