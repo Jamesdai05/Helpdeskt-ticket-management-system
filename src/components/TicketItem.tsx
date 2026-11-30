@@ -25,13 +25,14 @@ const TicketItem = ({ ticket }: TicketItemProps) => {
   }
 
   return (
-    <li className="flex justify-between items-center">
+    <li className="flex justify-between items-center border border-gray-500 showdow-sm p-1 rounded-sm">
       <div className="bg-white">
         <h5 className="text-lg">{subject}</h5>
-        <p className="text-slate-500">TicketID {id}</p>
+        <p className="text-slate-500 text-sm">TicketID {id}</p>
       </div>
       <p style={style}>{label}</p>
-    </li>
+      </li>
+
   )
 }
 export default TicketItem

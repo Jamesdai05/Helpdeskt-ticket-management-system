@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react"
-import {getUserDashboardData} from "@/actions/dashboard"
+import { ArrowRight, Plus } from "lucide-react";
+import { getUserDashboardData } from "@/actions/dashboard";
 import TicketStats from "@/components/TicketStats";
 import TicketItem from "@/components/TicketItem";
 
-const DashboardPage = async() => {
-
-  const { user,total, closed, open, recentTickets } = await getUserDashboardData();
+const DashboardPage = async () => {
+  const { user, total, closed, open, recentTickets } = await getUserDashboardData();
 
   return (
     <div className="min-h-screen max-w-5xl px-4 items-center flex flex-col mx-auto gap-6 mt-10">
@@ -21,7 +20,7 @@ const DashboardPage = async() => {
           href="/tickets/new"
           className="bg-blue-600 rounded-md flex items-center text-white px-4 py-2 text-md"
         >
-          <Plus size={18}/>
+          <Plus size={18} />
           <span>New Ticket</span>
         </Link>
       </section>
@@ -31,13 +30,23 @@ const DashboardPage = async() => {
       <section className="w-full bg-white rounded-md p-6">
         <div className="flex justify-between items-center">
           <h2 className="font-semibold text-xl">Recent Tickets</h2>
-          <Link href={"/tickets"} className="text-sm text-blue-400 hover:text-blue-600 hover:underline">View All Tickets <ArrowRight size={6} /></Link>
+          <Link
+            href={"/tickets"}
+            className="text-sm text-blue-400 hover:text-blue-600 hover:underline flex"
+          >
+            View All Tickets{" "}
+            <span>
+              <ArrowRight size={18} />
+            </span>
+          </Link>
         </div>
-        {recentTickets.map(ticket => (
-          <TicketItem key={ticket.id} ticket={ticket} />
-        ))}
+        <ul className="space-y-2 rounded-sm">
+          {recentTickets.map((ticket) => (
+            <TicketItem key={ticket.id} ticket={ticket} />
+          ))}
+        </ul>
       </section>
     </div>
   );
-}
+};
 export default DashboardPage;

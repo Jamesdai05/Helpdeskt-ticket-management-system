@@ -8,6 +8,7 @@ import MobileNav from "./MobileNav";
 import { useAuth } from "./AuthContextProvider";
 import NavigationLinks from "./NavigationLinks";
 import { adminLinks, userLinks } from "@/constants/navigations";
+import DropDownMenu from "./DropDownMenu";
 
 const Navbar = () => {
 
@@ -32,11 +33,8 @@ const Navbar = () => {
         </Link>
         {isAuthenticated && <NavigationLinks links={links} />}
         <div className="hidden items-center gap-2 text-white md:flex">
-          {isAuthenticated ? (
-            <>
-              <p>Welcome,{user?.name}</p>
-              <LogOutButton />
-            </>
+          {isAuthenticated && user ? (
+            <DropDownMenu user={user} />
           ) : (
             <>
               <Link href="/login" className="button">
