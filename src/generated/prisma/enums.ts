@@ -15,3 +15,20 @@ export const Roles = {
 } as const
 
 export type Roles = (typeof Roles)[keyof typeof Roles]
+
+
+export const Priority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH'
+} as const
+
+export type Priority = (typeof Priority)[keyof typeof Priority]
+
+
+export const Status = {
+  OPEN: 'OPEN',
+  CLOSE: 'CLOSE'
+} as const
+
+export type Status = (typeof Status)[keyof typeof Status]

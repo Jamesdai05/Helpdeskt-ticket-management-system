@@ -10,6 +10,7 @@ import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { ticketSchema, type TicketData } from "@/lib/data/ticket.schema";
 import z from "zod";
+import { Status } from "@/generated/prisma/enums";
 
 type ResponseRe = {
   success: boolean;
@@ -35,6 +36,10 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
 
   const { subject, description, priority } = result.data;
 
+  console.log("Status enum:", Status);
+  console.log("Status value:", Status.OPEN);
+  console.log("Validated data:", result.data);
+
   try {
     // creation of ticket
     const ticket = await prisma.ticket.create({
@@ -42,6 +47,7 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
         subject,
         description,
         priority,
+        status:Status.OPEN,
         user: {
           connect: { id: user.id },
         },
@@ -49,16 +55,12 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
     });
 
     logEvent(`Ticket created:${ticket.id}`, "ticket", { ticketId: ticket.id }, "info");
+    console.log("Previous state:", prevState);
+    console.log("Form data:", Object.fromEntries(formData));
 
     revalidatePath("/tickets");
     return { success: true, message: "New ticket are created successfully!" };
   } catch (error) {
-    //  to send the status to the sentry server and for developer to troubleshooting.
-    // Sentry.captureException(error as Error, {
-    // to show the formdata which user has entered
-    //     extra: { formdata: Object.fromEntries(formdata.entries()) }
-    // })
-
     logEvent(
       "Ticket creation failed",
       "ticket",
@@ -66,6 +68,7 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
       "error",
       error
     );
+    console.error(error);
     return { success: false, message: "Ticket creation is failed!" };
   }
 }
@@ -87,8 +90,8 @@ export async function editTicketById(
   const result = ticketSchema.safeParse({
     subject: formData.get("subject"),
     description: formData.get("description"),
-    priority:formData.get("priority"),
-  })
+    priority: formData.get("priority"),
+  });
 
   if (!result.success) {
     const { fieldErrors } = z.flattenError(result.error);
@@ -98,8 +101,8 @@ export async function editTicketById(
     return {
       success: false,
       message: "Ticket data validation failed.",
-      errors:fieldErrors,
-    }
+      errors: fieldErrors,
+    };
   }
 
   const { subject, description, priority } = result.data;
@@ -130,7 +133,6 @@ export async function closeTheTicketById(
   _prevState: ResponseRe,
   _formData?: FormData
 ): Promise<ResponseRe> {
-
   const user = await requireAuth();
   try {
     const ticketId = Number(id);
@@ -153,7 +155,7 @@ export async function closeTheTicketById(
       },
     });
 
-    if (tickets.count===0) {
+    if (tickets.count === 0) {
       return { success: false, message: "Ticket not found or already closed!" };
     }
   } catch (e) {

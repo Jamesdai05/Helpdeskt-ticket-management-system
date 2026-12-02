@@ -14,11 +14,11 @@ enum Roles{
 
 enum Priority{
   LOW
-  MIDEUM
+  MEDIUM
   HIGH
 }
 
-enum status{
+enum Status{
   OPEN
   CLOSE
 }
@@ -39,8 +39,8 @@ model Ticket {
     id Int @id @default(autoincrement())
     subject String
     description String
-    priority String
-    status String @default("OPEN")
+    priority Priority @default(LOW)
+    status Status @default(OPEN)
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
     userId String

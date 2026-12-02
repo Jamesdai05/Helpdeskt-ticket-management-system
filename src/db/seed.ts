@@ -6,6 +6,7 @@ import {prisma} from "./prisma"
 import data from "@/db/data.json";
 import { users } from "@/db/user";
 import bcrypt from "bcryptjs";
+import { Priority,Status } from "@/generated/prisma/enums"
 
 
 // deleting the data before seeding
@@ -43,13 +44,14 @@ async function seeding() {
         throw new Error("Seed user was not created.");
     }
 
-    const tickets = data.map((ticket) => (
-        {
-            ...ticket,
-            userId: seedUser.id,
-            createdAt: new Date(ticket.createdAt),
-            updatedAt: new Date(ticket.updatedAt),
-        }));
+    const tickets = data.map((ticket) => ({
+      ...ticket,
+      priority: ticket.priority.trim().toUpperCase() as Priority,
+      status: ticket.status as Status,
+      userId: seedUser.id,
+      createdAt: new Date(ticket.createdAt),
+      updatedAt: new Date(ticket.updatedAt),
+    }));
     await prisma.ticket.createMany({
         data: tickets
     });

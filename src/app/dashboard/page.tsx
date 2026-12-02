@@ -3,9 +3,11 @@ import { ArrowRight, Plus } from "lucide-react";
 import { getUserDashboardData } from "@/actions/dashboard";
 import TicketStats from "@/components/TicketStats";
 import TicketItem from "@/components/TicketItem";
+import Chart from "@/components/Chart";
 
 const DashboardPage = async () => {
   const { user, total, closed, open, recentTickets } = await getUserDashboardData();
+  // console.log(total,closed,open)
 
   return (
     <div className="min-h-screen max-w-5xl px-4 items-center flex flex-col mx-auto gap-6 mt-10">
@@ -41,10 +43,10 @@ const DashboardPage = async () => {
           </Link>
         </div>
         <div>
-          <div className="grid grid-cols-4 gap-6 items-center place-center">
+          <div className="flex justify-between gap-6 items-center">
             <p className="font-bold col-span-2 text-slate-200">Subject</p>
             <p className="font-bold text-slate-200">Status</p>
-            <p className="font-bold text-slate-200">CreatedBy</p>
+            {/* <p className="font-bold text-slate-200">CreatedBy</p> */}
           </div>
           <ul className="space-y-2 rounded-sm">
             {recentTickets.map((ticket) => (
@@ -53,6 +55,7 @@ const DashboardPage = async () => {
           </ul>
         </div>
       </section>
+      <Chart total={total} close={closed} open={open} />
     </div>
   );
 };

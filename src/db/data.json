@@ -3,8 +3,8 @@
         "subject": "Unable to login",
         "description":
         "User is unable to log in with the correct email and password.",
-        "priority": "High",
-        "status": "Open",
+        "priority": "HIGH",
+        "status": "OPEN",
         "createdAt": "2026-08-15T09:30:00.000Z",
         "updatedAt": "2026-08-15T09:30:00.000Z",
         "userId":"cmu13lof80000m80hz41ng0pu"
@@ -13,8 +13,8 @@
         "subject": "Password reset email not received",
         "description":
         "User requested a password reset but did not receive the reset email.",
-        "priority": "Medium",
-        "status": "Open",
+        "priority": "MEDIUM",
+        "status": "OPEN",
         "createdAt": "2026-08-10T10:30:00.000Z",
         "updatedAt": "2026-08-10T11:30:00.000Z",
         "userId":"cmu13lof80000m80hz41ng0pu"
@@ -23,8 +23,8 @@
         "subject": "Application loading slowly",
         "description":
         "The dashboard takes more than 10 seconds to load after signing in.",
-        "priority": "Medium",
-        "status": "Open",
+        "priority": "MEDIUM",
+        "status": "OPEN",
         "createdAt": "2026-08-06T09:30:00.000Z",
         "updatedAt": "2026-08-15T09:30:00.000Z",
         "userId":"cmu13lof80000m80hz41ng0pu"
@@ -33,8 +33,8 @@
         "subject": "Payment transaction failed",
         "description":
         "Customer receives an error when attempting to complete a payment.",
-        "priority": "High",
-        "status": "Open",
+        "priority": "HIGH",
+        "status": "OPEN",
         "createdAt": "2026-07-15T09:30:00.000Z",
         "updatedAt": "2026-07-20T09:30:00.000Z",
         "userId":"cmu13lof80000m80hz41ng0pu"
@@ -43,8 +43,8 @@
         "subject": "Profile picture cannot be uploaded",
         "description":
         "Uploading a new profile picture results in an unexpected server error.",
-        "priority": "Low",
-        "status": "Open",
+        "priority": "LOW",
+        "status": "OPEN",
         "createdAt": "2026-05-15T08:30:00.000Z",
         "updatedAt": "2026-05-20T09:30:00.000Z",
         "userId":"cmu13lof80000m80hz41ng0pu"
@@ -53,8 +53,8 @@
         "subject": "Incorrect order status",
         "description":
         "The order has been delivered but is still displayed as processing.",
-        "priority": "Medium",
-        "status": "Closed",
+        "priority": "MEDIUM",
+        "status": "CLOSE",
         "createdAt": "2026-05-16T08:30:00.000Z",
         "updatedAt": "2026-05-24T09:30:00.000Z"
     },
@@ -62,8 +62,8 @@
         "subject": "Mobile navigation menu not working",
         "description":
         "The navigation menu does not open when the menu icon is tapped on mobile devices.",
-        "priority": "High",
-        "status": "Open",
+        "priority": "HIGH",
+        "status": "OPEN",
         "createdAt":"2026-05-11T08:30:00.000Z",
         "updatedAt": "2026-05-13T09:30:00.000Z"
     },
@@ -71,8 +71,8 @@
         "subject": "Email notifications cannot be disabled",
         "description":
         "User disabled email notifications in settings but continues to receive them.",
-        "priority": "Low",
-        "status": "Open",
+        "priority": "LOW",
+        "status": "OPEN",
         "createdAt": "2026-05-10T08:30:00.000Z",
         "updatedAt": "2026-05-11T09:33:00.000Z"
     },
@@ -80,8 +80,8 @@
         "subject": "Duplicate customer records",
         "description":
         "Multiple customer records are being created when the registration form is submitted twice.",
-        "priority": "High",
-        "status": "Closed",
+        "priority": "HIGH",
+        "status": "CLOSE",
         "createdAt": "2026-05-16T08:30:00.000Z",
         "updatedAt": "2026-05-20T10:30:00.000Z"
     },
@@ -89,8 +89,8 @@
         "subject": "Search results are inaccurate",
         "description":
         "Searching for an existing product sometimes returns unrelated products.",
-        "priority": "Medium",
-        "status": "Open",
+        "priority": "MEDIUM",
+        "status": "OPEN",
         "createdAt": "2026-08-22T08:30:00.000Z",
         "updatedAt": "2026-08-25T09:30:00.000Z"
     }

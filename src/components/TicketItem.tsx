@@ -24,13 +24,13 @@ const TicketItem = ({user,ticket }: TicketItemProps) => {
   }
 
   return (
-    <li className="grid grid-cols-4 gap-6 border border-gray-500 showdow-sm p-1 rounded-sm">
-      <div className="bg-white col-span-2">
+    <li className="flex justify-between items-center gap-6 border border-gray-500 showdow-sm p-1 rounded-sm">
+      <div className="bg-white">
         <h5 className="text-lg">{subject}</h5>
-        <p className="text-slate-500 text-sm">TicketID {id}</p>
+        <p className="text-slate-500 text-xs">TicketID {id}</p>
       </div>
       <p style={style}>{label}</p>
-      <p>By:{user.name.split(" ")[0]}</p>
+      {/* <p>By:{user.name.split(" ")[0]}</p> */}
       </li>
 
   )
