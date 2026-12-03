@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { getUsersWithTicketCounts, type AdminUserRow } from "@/lib/data/users";
+import DeleteUserButton from "@/components/DeleteUserButton";
 
 export const metadata: Metadata = {
   title: "Users | Quick ticket support",
@@ -72,6 +73,9 @@ const AdminUsersPage = async () => {
                     <th scope="col" className="px-4 py-3">
                       Joined
                     </th>
+                    <th scope="col" className="px-4 py-3">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -86,6 +90,7 @@ const AdminUsersPage = async () => {
                       <td className="px-4 py-3 text-right tabular-nums">{user.closedTickets}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{user.totalTickets}</td>
                       <td className="px-4 py-3 text-slate-600">{formatDate(user.createdAt)}</td>
+                      <td className="px-4 py-3 text-slate-600"><DeleteUserButton id={user.id} name={user.name}/></td>
                     </tr>
                   ))}
                 </tbody>
