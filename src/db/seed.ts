@@ -9,9 +9,9 @@ import { Priority, Status } from "@/generated/prisma/enums";
 async function seeding() {
   await prisma.ticket.deleteMany();
 
-  for (const [i,user] of users.entries()) {
+  for (const user of users) {
     const hashedPassword = await bcrypt.hash(user.password, 10);
-    const role = i === 0 ? "ADMIN" : "USER";
+    // const role = i === 0 ? "ADMIN" : "USER";
 
     // update or insert the new user
     await prisma.user.upsert({
@@ -20,13 +20,13 @@ async function seeding() {
       },
       update: {
         password: hashedPassword,
-        role,
+        role:user.role
       },
       create: {
         email: user.email,
         name: user.name,
         password: hashedPassword,
-        role,
+        role:user.role
       },
     });
   }

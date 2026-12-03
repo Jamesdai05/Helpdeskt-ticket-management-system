@@ -115,6 +115,11 @@ export async function editTicketById(
       success: false,
       message: "Ticket data validation failed.",
       errors: fieldErrors,
+      values: {
+        subject: String(formData.get("subject") ?? ""), // to check the default value and so user can
+        description: String(formData.get("description") ?? ""),
+        priority: String(formData.get("priority") ?? ""),
+      },
     };
   }
 
