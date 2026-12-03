@@ -43,7 +43,7 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
       message: "Falied to validate the ticket data.",
       errors: fieldErrors,
       values: {
-        subject:String(formData.get("subject") ?? ""), // to check the default value and so user can 
+        subject:String(formData.get("subject") ?? ""), // to check the default value and so user can
         description:String(formData.get("description") ?? ""),
         priority:String(formData.get("priority") ?? ""),
       }
@@ -52,9 +52,6 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
 
   const { subject, description, priority } = result.data;
 
-  console.log("Status enum:", Status);
-  console.log("Status value:", Status.OPEN);
-  console.log("Validated data:", result.data);
 
   try {
     // creation of ticket

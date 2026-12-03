@@ -25,18 +25,17 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           name="subject"
           id="subject"
-          defaultValue={ticket.subject}
+          defaultValue={state.values?.subject ?? ticket.subject}
           placeholder="Enter the subject"
         />
-        {state.errors?.subject && (
-          <p className="text-red-500 text-sm">{state.errors.subject[0]}</p>
-        )}
+        {state.errors?.subject && <p className="text-red-500 text-sm">{state.errors.subject[0]}</p>}
         <textarea
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           name="description"
+          id="description"
           placeholder="Enter the description"
           rows={4}
-          defaultValue={ticket.description}
+          defaultValue={state.values?.description ?? ticket.description}
           // required
         />
         {state.errors?.description && (
@@ -46,7 +45,7 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
           name="priority"
           id="priority"
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-          defaultValue={ticket.priority}
+          defaultValue={state.values?.priority ?? ticket.priority}
         >
           {Object.values(Priority).map((p) => (
             <option key={p} value={p}>
@@ -60,6 +59,7 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
         <div className="flex justify-center gap-6">
           <button
             className="bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 px-4 py-2 text-white  hover:bg-blue-600 transition"
+            type="submit"
             disabled={isPending}
           >
             {isPending ? "Submitting..." : "Submit"}
@@ -68,7 +68,7 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
             href={`/tickets/${ticket.id}`}
             className="bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 px-4 py-2 text-white hover:bg-blue-600 transition"
           >
-            Cancle
+            Cancel
           </Link>
         </div>
       </form>

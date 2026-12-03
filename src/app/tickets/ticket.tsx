@@ -12,12 +12,12 @@ const TicketCard = ({ priority,subject, id }:Ticket) => {
 
     const getPriorityClass = (p:string) => {
         switch (p) {
-            case "Low":
-                return "text-green-400 font-bold";
-            case "Medium":
-                return "text-yellow-600 font-bold";
-            case "High":
-                return "text-red-500 font-bold";
+            case "LOW":
+                return "text-green-400 font-bold bg-lime-600 p-1 rounded";
+            case "MEDIUM":
+                return "text-yellow-600 font-bold bg-yellow-100 p-1 rounded";
+            case "HIGH":
+                return "text-red-600 font-bold bg-red-100 p-1 rounded";
         }
     }
 

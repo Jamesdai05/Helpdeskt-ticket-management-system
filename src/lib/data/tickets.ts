@@ -21,8 +21,9 @@ export async function getTickets() {
             id: true,
             email: true,
             name: true,
-          }
-      }},
+          },
+        },
+      },
       orderBy: { createdAt: "desc" },
     });
 

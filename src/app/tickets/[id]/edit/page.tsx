@@ -1,13 +1,9 @@
 import { notFound } from "next/navigation";
 import { getTicketById } from "@/lib/data/tickets"
 import EditTicketForm from "./EditTicketForm";
+import { Ticket as TicketModel } from "@/generated/prisma/client";
 
-export type Ticket = {
-  id: number;
-  subject: string;
-  description: string;
-  priority: string;
-}
+export type Ticket = Pick<TicketModel, "description" | "priority" | "subject" | "id">
 
 
 const EditTicketPage = async({params}:{params:Promise<{id:string}>}) => {

@@ -33,6 +33,7 @@ const NewTicketForm = () => {
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           name="subject"
           id="subject"
+          defaultValue={state.values?.subject}
           placeholder="Enter the subject"
         />
         {state.errors?.subject && <p className="text-red-500 text-sm">{state.errors.subject[0]}</p>}
@@ -40,6 +41,7 @@ const NewTicketForm = () => {
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           name="description"
           id="description"
+          defaultValue={state.values?.description}
           placeholder="Enter the description"
           rows={4}
           // required
@@ -51,11 +53,17 @@ const NewTicketForm = () => {
           name="priority"
           id="priority"
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-          defaultValue={Priority.LOW}
+          defaultValue={state.values?.priority ?? Priority.LOW}
         >
-          {Object.values(Priority).map((p) =>(<option value={p} key={p}>{p.charAt(0)+p.slice(1).toLowerCase()}</option>))}
+          {Object.values(Priority).map((p) => (
+            <option value={p} key={p}>
+              {p.charAt(0) + p.slice(1).toLowerCase()}
+            </option>
+          ))}
         </select>
-        {state.errors?.priority && <p className="text-red-500 text-sm">{state.errors.priority[0]}</p>}
+        {state.errors?.priority && (
+          <p className="text-red-500 text-sm">{state.errors.priority[0]}</p>
+        )}
         <button className="w-full bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 p-3 text-white text-xl">
           Submit
         </button>
