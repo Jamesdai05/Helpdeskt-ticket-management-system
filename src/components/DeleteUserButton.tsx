@@ -26,7 +26,9 @@ const DeleteUserButton = ({ id, name }: DeleteUserProps) => {
   return (
     <button
       onClick={handleDelete}
-      className="text-white bg-red-500 p-1 rounded"
+      type="button"
+      className="text-white bg-red-500 p-1 rounded disabled:opacity-50"
+      aria-label={`Delete ${name}`}
       disabled={isPending}
     >
       <X size={16} />
