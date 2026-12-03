@@ -12,6 +12,17 @@ import { ticketSchema, type TicketData } from "@/lib/data/ticket.schema";
 import z from "zod";
 import { Status } from "@/generated/prisma/enums";
 
+type SessionUser = Awaited<ReturnType<typeof requireAuth>>;
+
+// Admins may act on any ticket; everyone else only on their own.
+const ticketAccessFilter = (user: SessionUser) =>
+  user.role === "ADMIN" ? {} : { userId: user.id };
+
+const parseTicketId = (id: string) => {
+  const ticketId = Number(id);
+  return Number.isSafeInteger(ticketId) && ticketId > 0 ? ticketId : null;
+};
+
 type FormType = {
   subject: string;
   description: string;
@@ -93,9 +104,9 @@ export async function editTicketById(
 ): Promise<ResponseRe> {
   const user = await requireAuth();
 
-  const ticketId = Number(id);
+  const ticketId = parseTicketId(id);
 
-  if (!Number.isSafeInteger(ticketId) || ticketId < 0) {
+  if (ticketId === null) {
     return { success: false, message: "Invalid ticket id." };
   }
 
@@ -126,16 +137,17 @@ export async function editTicketById(
   const { subject, description, priority } = result.data;
 
   try {
-    const ticket = await prisma.ticket.update({
-      where: { id: ticketId, userId: user.id }, // add the id and userId as the filter
+    // updateMany returns a count instead of throwing when nothing matches
+    const { count } = await prisma.ticket.updateMany({
+      where: { id: ticketId, ...ticketAccessFilter(user) },
       data: {
         subject,
         description,
         priority,
       },
     });
-    if (!ticket) {
-      return { success: false, message: "No ticket are found or access denied! " };
+    if (count === 0) {
+      return { success: false, message: "Ticket not found or access denied." };
     }
   } catch (err) {
     console.error("Error in updating the ticket", err);
@@ -153,9 +165,9 @@ export async function closeTheTicketById(
 ): Promise<ResponseRe> {
   const user = await requireAuth();
   try {
-    const ticketId = Number(id);
+    const ticketId = parseTicketId(id);
 
-    if (!Number.isSafeInteger(ticketId) || ticketId <= 0) {
+    if (ticketId === null) {
       logEvent("Invalid ticket id", "ticket", {}, "warning");
       return { success: false, message: "Invalid ticket id." };
     }
@@ -163,7 +175,7 @@ export async function closeTheTicketById(
     const tickets = await prisma.ticket.updateMany({
       where: {
         id: ticketId,
-        userId: user.id,
+        ...ticketAccessFilter(user),
         status: {
           not: "CLOSE",
         },
@@ -186,4 +198,41 @@ export async function closeTheTicketById(
   revalidatePath(`/tickets/${id}`);
   // redirect("/tickets")
   return { success: true, message: "Ticket has been closed." };
+}
+
+// Admin-only: permanently remove a ticket.
+export async function deleteTicketById(
+  id: string,
+  _prevState: ResponseRe,
+  _formData?: FormData
+): Promise<ResponseRe> {
+  const user = await requireAuth();
+
+  if (user.role !== "ADMIN") {
+    logEvent("Non-admin tried to delete a ticket", "ticket", { userId: user.id }, "warning");
+    return { success: false, message: "You are not allowed to delete tickets." };
+  }
+
+  const ticketId = parseTicketId(id);
+  if (!ticketId) {
+    return { success: false, message: "Invalid ticket id." };
+  }
+
+  try {
+    const { count } = await prisma.ticket.deleteMany({ where: { id: ticketId } });
+
+    if (count === 0) {
+      return { success: false, message: "Ticket not found." };
+    }
+
+    logEvent(`Ticket deleted:${ticketId}`, "ticket", { ticketId, userId: user.id }, "info");
+  } catch (error) {
+    logEvent("Ticket deletion failed", "ticket", { ticketId }, "error", error);
+    return { success: false, message: "Failed to delete the ticket." };
+  }
+
+  revalidatePath("/tickets");
+  revalidatePath("/tickets/mine");
+  revalidatePath("/dashboard");
+  return { success: true, message: "Ticket has been deleted." };
 }

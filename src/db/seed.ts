@@ -11,7 +11,6 @@ async function seeding() {
 
   for (const user of users) {
     const hashedPassword = await bcrypt.hash(user.password, 10);
-    // const role = i === 0 ? "ADMIN" : "USER";
 
     // update or insert the new user
     await prisma.user.upsert({
@@ -34,7 +33,6 @@ async function seeding() {
   const seedUser = await prisma.user.findUnique({
     where: {
       email: users[0].email,
-      // role: "ADMIN",
     },
   });
 

@@ -4,12 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import TicketLoadedToast from "@/components/TicketLoadedToast";
 import CloseTicketButton from "@/components/CloseTicketButton";
+import DeleteTicketButton from "@/components/DeleteTicketButton";
+import { requireAuth } from "@/lib/auth";
 
 
 const TicketDetailsPage = async (props: { params: Promise<{ id: string }> }) => {
     const { id } = await props.params
 
   const {success,message,ticket } =await getTicketById(id)
+  const user = await requireAuth();
     // console.log(ticket)
 
     if(!ticket || !success){
@@ -62,6 +65,7 @@ const TicketDetailsPage = async (props: { params: Promise<{ id: string }> }) => 
             </Link>
           </div>
           <CloseTicketButton ticketId={ticket.id} isClosed={ticket.status==="CLOSE"} />
+          {user.role === "ADMIN" && <DeleteTicketButton ticketId={ticket.id} />}
         </div>
       </div>
     </>
