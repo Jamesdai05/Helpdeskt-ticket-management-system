@@ -1,14 +1,15 @@
 "use client"
 
 import { useActionState } from "react";
-import { editTicketById } from "@/actions/ticket.actions";
+import { editTicketById, type ResponseRe } from "@/actions/ticket.actions";
 import { type Ticket } from "./page";
 import Link from 'next/link';
+import { Priority } from "@/generated/prisma/enums";
 
 const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
   const action = editTicketById.bind(null, String(ticket.id))
 
-  const initalState = { success: false, message: "" };
+  const initalState: ResponseRe = { success: false, message: "" };
 
   const [state,formAction,isPending]=useActionState(action,initalState)
 
@@ -27,6 +28,9 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
           defaultValue={ticket.subject}
           placeholder="Enter the subject"
         />
+        {state.errors?.subject && (
+          <p className="text-red-500 text-sm">{state.errors.subject[0]}</p>
+        )}
         <textarea
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           name="description"
@@ -35,18 +39,29 @@ const EditTicketForm = ({ ticket }: { ticket: Ticket }) => {
           defaultValue={ticket.description}
           // required
         />
+        {state.errors?.description && (
+          <p className="text-red-500 text-sm">{state.errors.description[0]}</p>
+        )}
         <select
           name="priority"
           id="priority"
           className="w-full border border-gray-200 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
           defaultValue={ticket.priority}
         >
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
+          {Object.values(Priority).map((p) => (
+            <option key={p} value={p}>
+              {p.charAt(0) + p.slice(1).toLowerCase()}
+            </option>
+          ))}
         </select>
+        {state.errors?.priority && (
+          <p className="text-red-500 text-sm">{state.errors.priority[0]}</p>
+        )}
         <div className="flex justify-center gap-6">
-          <button className="bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 px-4 py-2 text-white  hover:bg-blue-600 transition" disabled={isPending}>
+          <button
+            className="bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 px-4 py-2 text-white  hover:bg-blue-600 transition"
+            disabled={isPending}
+          >
             {isPending ? "Submitting..." : "Submit"}
           </button>
           <Link

@@ -1,5 +1,5 @@
 // this is the function for data seeding
-"sever-only";
+"server-only";
 
 import "dotenv/config";
 import {prisma} from "./prisma"

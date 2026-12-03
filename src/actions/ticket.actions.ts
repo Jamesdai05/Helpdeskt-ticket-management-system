@@ -12,10 +12,17 @@ import { ticketSchema, type TicketData } from "@/lib/data/ticket.schema";
 import z from "zod";
 import { Status } from "@/generated/prisma/enums";
 
-type ResponseRe = {
+type FormType = {
+  subject: string;
+  description: string;
+  priority: string;
+}
+
+export type ResponseRe = {
   success: boolean;
   message: string;
   errors?: Partial<Record<keyof TicketData, string[]>>;
+  values?: FormType;
 };
 
 export async function createTicket(prevState: ResponseRe, formData: FormData): Promise<ResponseRe> {
@@ -31,7 +38,16 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
     const { fieldErrors } = z.flattenError(result.error);
 
     logEvent("Ticket data validation falied.", "ticket", {}, "warning");
-    return { success: false, message: "Falied to validate the ticket data.", errors: fieldErrors };
+    return {
+      success: false,
+      message: "Falied to validate the ticket data.",
+      errors: fieldErrors,
+      values: {
+        subject:String(formData.get("subject") ?? ""), // to check the default value and so user can 
+        description:String(formData.get("description") ?? ""),
+        priority:String(formData.get("priority") ?? ""),
+      }
+    };
   }
 
   const { subject, description, priority } = result.data;
