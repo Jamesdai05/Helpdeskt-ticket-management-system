@@ -14,8 +14,8 @@ export const guestLinks: NavLink[] = [
   { label: "About", href: "/about" },
 ];
 
-export const adminLinks = [
+export const adminLinks: NavLink[] = [
   { label: "Dashboard", href: "/dashboard" },
-  { label: "All Tickets", href: "/admin/tickets" },
+  { label: "All Tickets", href: "/tickets" },
   { label: "Users", href: "/admin/users" },
 ];

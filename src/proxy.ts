@@ -12,7 +12,7 @@ const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher:["/admin/:path*"],
+  matcher: ["/admin/:path*", "/tickets/:path*", "/dashboard/:path*"],
 };
 
 export default proxy;

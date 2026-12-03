@@ -31,7 +31,7 @@ const DropDownMenu = ({user}:UserDropdownProps) => {
     .join("")
     .toUpperCase();
 
-  console.log(initials);
+  // console.log(initials);
 
   useEffect(() => {
     if (!isOpen) return;
