@@ -1,6 +1,6 @@
 import { User } from "@/generated/prisma/client";
 
-type ProfileHeaderProps = {
+export type ProfileHeaderProps = {
   user: Pick<User, "id" | "email" | "name" | "role">;
 };
 
