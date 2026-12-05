@@ -5,6 +5,7 @@ import type { ResponseRe } from "@/actions/ticket.actions";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/db/prisma";
 import { logEvent } from "@/utils/sentry";
+import { Roles } from "@/generated/prisma/enums";
 
 export async function deleteUserByAdmin(id: string): Promise<ResponseRe> {
   const admin = await requireAdmin();
@@ -21,7 +22,7 @@ export async function deleteUserByAdmin(id: string): Promise<ResponseRe> {
 
     if (!target) return { success: false, message: "User not found." };
 
-    if (target.role === "ADMIN") {
+    if (target.role === Roles.ADMIN) {
       const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
       if (adminCount <= 1) {
         return { success: false, message: "Cannot delete the last admin." };
