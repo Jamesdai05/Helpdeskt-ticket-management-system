@@ -10,31 +10,26 @@ import { Roles } from "@/generated/prisma/enums";
 export async function deleteUserByAdmin(id: string): Promise<ResponseRe> {
   const admin = await requireAdmin();
 
-  if (!id) return { success: false, message: "Invalid user Id" };
+  if (typeof id !=="string" ||!id.trim()) return { success: false, message: "Invalid user Id" };
 
   if (id === admin.id) return { success: false, message: "You can not delete your own account!" };
 
   try {
-    const target = await prisma.user.findUnique({
-      where: { id },
-      select: { id: true, role: true },
+    const result = await prisma.user.deleteMany({
+      where: {
+        id,
+        role:Roles.USER,
+       },
     });
 
-    if (!target) return { success: false, message: "User not found." };
-
-    if (target.role === Roles.ADMIN) {
-      const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
-      if (adminCount <= 1) {
-        return { success: false, message: "Cannot delete the last admin." };
-      }
-    }
-
-    await prisma.user.delete({ where: { id } });
+    if (result?.count === 0) return { success: false, message: "User not found or cannot be deleted." };
     logEvent(`User deleted: ${id}`, "admin", { userId: id, adminId: admin.id }, "info");
-  } catch (err) {
+  }catch (err) {
     logEvent("Failed to delete the user", "admin", {userId:id}, "error", err);
     return { success: false, message: "Failed to delete the user." };
   }
   revalidatePath("/admin/users");
+  revalidatePath("/admin/tickets");
+  revalidatePath("/admin");
   return { success: true, message: "User has been deleted successfully." };
 }
