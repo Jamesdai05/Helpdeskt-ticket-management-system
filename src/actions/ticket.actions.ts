@@ -79,8 +79,8 @@ export async function createTicket(prevState: ResponseRe, formData: FormData): P
     });
 
     logEvent(`Ticket created:${ticket.id}`, "ticket", { ticketId: ticket.id }, "info");
-    console.log("Previous state:", prevState);
-    console.log("Form data:", Object.fromEntries(formData));
+    // console.log("Previous state:", prevState);
+    // console.log("Form data:", Object.fromEntries(formData));
 
     revalidatePath("/tickets");
     return { success: true, message: "New ticket are created successfully!" };
