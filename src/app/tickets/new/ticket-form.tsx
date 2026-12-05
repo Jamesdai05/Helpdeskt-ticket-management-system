@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Priority } from "@/generated/prisma/enums";
 
 const NewTicketForm = () => {
-  const [state, formAction] = useActionState(createTicket, {
+  const [state, formAction,isPending] = useActionState(createTicket, {
     success: false,
     message: "",
   });
@@ -64,8 +64,8 @@ const NewTicketForm = () => {
         {state.errors?.priority && (
           <p className="text-red-500 text-sm">{state.errors.priority[0]}</p>
         )}
-        <button className="w-full bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 p-3 text-white text-xl">
-          Submit
+        <button className="w-full bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 p-3 text-white text-xl diabled:opacity-50 disabled:cursor-not-allowed" disabled={isPending}>
+          {isPending ? "Submitting..." : "Submit"}
         </button>
       </form>
     </div>
