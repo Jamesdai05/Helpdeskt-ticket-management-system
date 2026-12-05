@@ -90,7 +90,7 @@ const AdminUsersPage = async () => {
                       <td className="px-4 py-3 text-right tabular-nums">{user.closedTickets}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{user.totalTickets}</td>
                       <td className="px-4 py-3 text-slate-600">{formatDate(user.createdAt)}</td>
-                      <td className="px-4 py-3 text-slate-600"><DeleteUserButton id={user.id} name={user.name}/></td>
+                      <td className="px-4 py-3 text-slate-600">{user.role ==="USER" && (<DeleteUserButton id={user.id} name={user.name} ticketCount={user.totalTickets} />)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -109,7 +109,12 @@ const AdminUsersPage = async () => {
                       <p className="font-medium text-slate-900">{user.name}</p>
                       <p className="truncate text-sm text-slate-600">{user.email}</p>
                     </div>
-                    <RoleBadge role={user.role} />
+                    <div className="flex shrink-0 items-center gap-2">
+                      <RoleBadge role={user.role} />
+                      {user.role === "USER" && (
+                        <DeleteUserButton id={user.id} name={user.name} ticketCount={user.totalTickets} />
+                      )}
+                    </div>
                   </div>
                   <div className="mt-3 flex justify-between text-sm text-slate-500">
                     <span>

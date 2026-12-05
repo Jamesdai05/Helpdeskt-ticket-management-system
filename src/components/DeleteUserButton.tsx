@@ -8,13 +8,15 @@ import { toast } from "sonner";
 type DeleteUserProps = {
   id: string;
   name: string;
+  ticketCount: number;
 };
 
-const DeleteUserButton = ({ id, name }: DeleteUserProps) => {
+const DeleteUserButton = ({ id, name, ticketCount }: DeleteUserProps) => {
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = () => {
-    if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+    const tickets = `${ticketCount} ${ticketCount === 1 ? "ticket" : "tickets"}`;
+    if (!confirm(`Delete user "${name}" and their ${tickets}? This cannot be undone.`)) return;
 
     startTransition(async() => {
       const res = await deleteUserByAdmin(id);
