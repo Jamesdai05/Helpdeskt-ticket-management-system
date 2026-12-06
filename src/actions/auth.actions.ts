@@ -16,7 +16,7 @@ type Response<T = object> = {
   errors?: Partial<Record<keyof T, string[]>>;
 }
 
-const userRegistration = async (prevstate: Response<RegisterFormData>, formData: FormData): Promise<Response> => {
+const userRegistration = async (prevstate: Response<RegisterFormData>, formData: FormData): Promise<Response<RegisterFormData>> => {
   //validation
   const result = registrationSchema.safeParse({
     name: formData.get("name"),
@@ -94,7 +94,7 @@ const logOut = async (): Promise<never> => {
   redirect("/login?logout=success");
 };
 
-const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData): Promise<Response> => {
+const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData): Promise<Response<LoginFormData>> => {
 
   // validation with zod
   const result = loginSchema.safeParse({
@@ -144,7 +144,7 @@ const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData)
   }
 };
 
-const changePassword = async (prevState: Response<changePasswordData>, formData: FormData): Promise<Response> => {
+const changePassword = async (prevState: Response<changePasswordData>, formData: FormData): Promise<Response<changePasswordData>> => {
   const user=await requireAuth();
   const result = changePasswordSchema.safeParse({
     currentpassword: formData.get("currentpassword"),
