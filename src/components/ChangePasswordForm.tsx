@@ -56,9 +56,9 @@ const ChangePasswordForm = () => {
               type="button"
               onClick={togglePasswordShow}
               aria-label={isPasswordshow ? "Hide password" : "Show password"}
-              className="absolute right-2 coursor-pointer text-slate-500 hover:text-blue-600"
+              className="absolute right-2 cursor-pointer text-slate-500 hover:text-blue-600"
             >
-              {isPasswordshow ? <Eye size={18} /> : <EyeClosed size={18} />}
+              {isPasswordshow ? <EyeClosed size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
@@ -79,9 +79,9 @@ const ChangePasswordForm = () => {
               type="button"
               onClick={toggleNewPasswordShow}
               aria-label={isNewPasswordshow ? "Hide password" : "Show password"}
-              className="absolute right-2 coursor-pointer text-slate-500 hover:text-blue-600"
+              className="absolute right-2 cursor-pointer text-slate-500 hover:text-blue-600"
             >
-              {isNewPasswordshow ? <Eye size={18} /> : <EyeClosed size={18} />}
+              {isNewPasswordshow ? <EyeClosed size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
@@ -102,9 +102,9 @@ const ChangePasswordForm = () => {
               type="button"
               onClick={toggleConfirmPasswordShow}
               aria-label={isConfirmPasswordshow ? "Hide password" : "Show password"}
-              className="absolute right-2 coursor-pointer text-slate-500 hover:text-blue-600"
+              className="absolute right-2 cursor-pointer text-slate-500 hover:text-blue-600"
             >
-              {isConfirmPasswordshow ? <Eye size={18} /> : <EyeClosed size={18} />}
+              {isConfirmPasswordshow ? <EyeClosed size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
