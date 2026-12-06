@@ -150,7 +150,7 @@ const userLogIn = async (prevState: ResponseRe, formData: FormData): Promise<Res
   }
 };
 
-const changePassword = async(prevState:Response,formData:FormData) => {
+const changePassword = async (prevState: Response, formData: FormData): Promise<Response> => {
   const user=await requireAuth();
   const result = changePasswordSchema.safeParse({
     currentpassword: formData.get("currentpassword"),
@@ -183,7 +183,7 @@ const changePassword = async(prevState:Response,formData:FormData) => {
       return {
         success: false,
         message: "Current password is incorrect.",
-        errors: ["current password is incorrect."]
+        errors: { currentpassword: ["Current password is incorrect."] },
       };
     };
 
@@ -220,4 +220,4 @@ const changePassword = async(prevState:Response,formData:FormData) => {
 
 }
 
-export { userRegistration, logOut, userLogIn };
+export { userRegistration, logOut, userLogIn,changePassword };

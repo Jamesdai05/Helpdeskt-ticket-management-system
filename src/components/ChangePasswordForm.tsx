@@ -1,8 +1,29 @@
-import { ShieldCheck } from "lucide-react";
+"use client"
 
+import { ShieldCheck } from "lucide-react";
+import { useActionState, useEffect } from "react";
+import { changePassword } from "@/actions/auth.actions"
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 
 const ChangePasswordForm = () => {
+  const router = useRouter();
+  const [state, formAction, isPending] = useActionState(changePassword, {
+    success: false,
+    message:""
+  } as Parameters<typeof changePassword>[0]);
+
+  useEffect(() => {
+    if (state.success) {
+      toast.success(state.message)
+      router.push("/profile");
+    }
+  }, [state, router])
+
+  console.log(state)
+
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <div className="mb-6 flex flex-col items-center gap-3 text-center">
@@ -23,6 +44,9 @@ const ChangePasswordForm = () => {
             className="p-2 rounded-md text-lg bg-slate-200 hover:bg-slate-400 hover:text-gray-900"
           />
         </div>
+        {state.errors?.currentpassword && (
+          <p className="text-sm text-red-500">{state.errors.currentpassword[0]}</p>
+        )}
         <div className="form-group">
           <label htmlFor="newpassword">New Password</label>
           <input
@@ -33,6 +57,9 @@ const ChangePasswordForm = () => {
             className="p-2 rounded-md text-lg bg-slate-200 hover:bg-slate-400 hover:text-gray-900"
           />
         </div>
+        {state.errors?.newpassword && (
+          <p className="text-sm text-red-500">{state.errors.newpassword[0]}</p>
+        )}
         <div className="form-group">
           <label htmlFor="confirmpassword">Confirm Password</label>
           <input
@@ -43,6 +70,9 @@ const ChangePasswordForm = () => {
             className="p-2 rounded-md text-lg bg-slate-200 hover:bg-slate-400 hover:text-gray-900"
           />
         </div>
+        {state.errors?.confirmpassword && (
+          <p className="text-sm text-red-500">{state.errors.confirmpassword[0]}</p>
+        )}
         <div className="form-group">
           <button
             type="submit"
