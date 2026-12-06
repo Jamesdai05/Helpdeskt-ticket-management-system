@@ -60,3 +60,7 @@ body {
 .form-group{
   @apply w-full flex flex-col gap-2;
 }
+
+.input-module{
+  @apply relative flex items-center rounded-md border border-slate-300 bg-slate-100 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-200
+}
