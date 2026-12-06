@@ -1,5 +1,7 @@
 import type { Roles } from "@/generated/prisma/enums";
 import { User, Pen, Calendar } from "lucide-react"
+import Link from "next/link";
+
 
 
 const PersonalInfo = ({ user, createdAt }: { user: { name: string; email: string; role: Roles;}, createdAt: Date; }) => {
@@ -13,10 +15,10 @@ const PersonalInfo = ({ user, createdAt }: { user: { name: string; email: string
             <p className="text-sm text-slate-500">View and update your details</p>
           </div>
         </div>
-        <button className="text-sm p-1 border rounded-full flex gap-1 items-center">
+        <Link href="/profile/password" className="text-sm p-1 border rounded-full flex gap-1 items-center">
           <Pen size={16} />
           <p>Edit Profile</p>
-        </button>
+        </Link>
       </div>
       <div className="info grid grid-cols-1 md:grid-cols-2 mx-auto w-full px-6 gap-3">
         <div className="flex flex-col gap-2">
