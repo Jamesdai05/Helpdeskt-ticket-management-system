@@ -33,7 +33,7 @@ const ChangePasswordForm = () => {
         <h1 className="text-2xl font-bold text-slate-800">Change Password</h1>
         <p className="text-sm text-slate-500">Update your password to keep your account secure.</p>
       </div>
-      <form action="" className="container w-full space-y-6">
+      <form action={formAction} className="container w-full space-y-6">
         <div className="form-group">
           <label htmlFor="currentpassword">Current Password</label>
           <input
@@ -77,8 +77,9 @@ const ChangePasswordForm = () => {
           <button
             type="submit"
             className="w-full bg-blue-300 p-2 rounded text-slate-100 hover:bg-blue-500 disabled:opacity-50"
+            disabled={isPending}
           >
-            Update
+            {isPending ? "Upadting" : "Update"}
           </button>
         </div>
       </form>
