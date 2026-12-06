@@ -1,18 +1,25 @@
 "use server";
 
 import { prisma } from "@/db/prisma"; //use to the model to manipulate the data
-import { signAuthToken, setAuthCookie, removeAuthCookie } from "@/lib/auth";
+import { signAuthToken, setAuthCookie, removeAuthCookie, requireAuth } from "@/lib/auth";
 import { logEvent } from "@/utils/sentry";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "next/navigation";
-import { loginSchema, RegisterFormData, registrationSchema } from "@/lib/data/user.schema";
+import { changePasswordSchema, loginSchema, RegisterFormData, changePasswordData,registrationSchema } from "@/lib/data/user.schema";
 import z from "zod";
+
 
 type ResponseRe = {
   success: boolean;
   message: string;
   errors?: Partial<Record<keyof RegisterFormData, string[]>>;
+};
+
+type Response = {
+  success: boolean;
+  message: string;
+  errors?: Partial<Record<keyof changePasswordData, string[]>>;
 };
 
 const userRegistration = async (prevstate: ResponseRe, formData: FormData): Promise<ResponseRe> => {
@@ -142,5 +149,75 @@ const userLogIn = async (prevState: ResponseRe, formData: FormData): Promise<Res
     return { success: false, message: "Error during log in!" };
   }
 };
+
+const changePassword = async(prevState:Response,formData:FormData) => {
+  const user=await requireAuth();
+  const result = changePasswordSchema.safeParse({
+    currentpassword: formData.get("currentpassword"),
+    newpassword: formData.get("newpassword"),
+    confirmpassword:formData.get("confirmpassword"),
+  })
+
+  if (!result.success) {
+    const { fieldErrors } = z.flattenError(result.error);
+
+    logEvent("Validation in password change failed", "auth", {}, "warning");
+
+    return {success:false,message:"Failed to change password.",errors:fieldErrors}
+  }
+
+  const { currentpassword, newpassword } = result.data;
+
+  try {
+    const existinguser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { password: true },
+    });
+
+    if (!existinguser) return { success: false, message: "User not found!" };
+
+    //verified the current password
+    const isPasswordMatch = await bcrypt.compare(currentpassword, existinguser.password);
+
+    if (!isPasswordMatch) {
+      return {
+        success: false,
+        message: "Current password is incorrect.",
+        errors: ["current password is incorrect."]
+      };
+    };
+
+    const hashedPassword = await bcrypt.hash(newpassword, 10);
+
+    const updated=await prisma.user.updateMany({
+      where: { id: user.id, password: existinguser.password },
+      data: {
+        password:hashedPassword,
+      }
+    })
+
+
+    // to check if the password has been updated.
+    if (updated.count === 0) {
+      return {
+        success: false,
+        message: "Password has changed. Please try again.",
+      };
+    }
+  } catch (err) {
+    logEvent("Password update failed.", "auth", { userId: user.id }, "warning");
+
+    return {
+      success: false,
+      message: "Failed to change the password.",
+    }
+  }
+
+  return {
+    success:true,
+    message:"Update the password successfully."
+  }
+
+}
 
 export { userRegistration, logOut, userLogIn };

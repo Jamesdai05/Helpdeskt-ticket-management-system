@@ -42,7 +42,7 @@ body {
 }
 
 .button {
-    @appy text-white p-2 bg-blue-600 font-semibold rounded-md hover:text-foreground;
+    @apply text-white p-2 bg-blue-600 font-semibold rounded-md hover:text-foreground;
 }
 
 .primary{
@@ -55,4 +55,8 @@ body {
 
 .input{
     @apply w-full outline-0 border-b p-1 focus:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400;
+}
+
+.form-group{
+  @apply w-full flex flex-col gap-2;
 }
