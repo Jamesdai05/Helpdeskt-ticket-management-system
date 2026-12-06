@@ -6,23 +6,17 @@ import { logEvent } from "@/utils/sentry";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "next/navigation";
-import { changePasswordSchema, loginSchema, RegisterFormData, changePasswordData,registrationSchema } from "@/lib/data/user.schema";
+import { changePasswordSchema, loginSchema, RegisterFormData, changePasswordData,registrationSchema,LoginFormData } from "@/lib/data/user.schema";
 import z from "zod";
 
 
-type ResponseRe = {
+type Response<T = object> = {
   success: boolean;
-  message: string;
-  errors?: Partial<Record<keyof RegisterFormData, string[]>>;
-};
+  message:string;
+  errors?: Partial<Record<keyof T, string[]>>;
+}
 
-type Response = {
-  success: boolean;
-  message: string;
-  errors?: Partial<Record<keyof changePasswordData, string[]>>;
-};
-
-const userRegistration = async (prevstate: ResponseRe, formData: FormData): Promise<ResponseRe> => {
+const userRegistration = async (prevstate: Response<RegisterFormData>, formData: FormData): Promise<Response> => {
   //validation
   const result = registrationSchema.safeParse({
     name: formData.get("name"),
@@ -100,7 +94,7 @@ const logOut = async (): Promise<never> => {
   redirect("/login?logout=success");
 };
 
-const userLogIn = async (prevState: ResponseRe, formData: FormData): Promise<ResponseRe> => {
+const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData): Promise<Response> => {
 
   // validation with zod
   const result = loginSchema.safeParse({
@@ -150,7 +144,7 @@ const userLogIn = async (prevState: ResponseRe, formData: FormData): Promise<Res
   }
 };
 
-const changePassword = async (prevState: Response, formData: FormData): Promise<Response> => {
+const changePassword = async (prevState: Response<changePasswordData>, formData: FormData): Promise<Response> => {
   const user=await requireAuth();
   const result = changePasswordSchema.safeParse({
     currentpassword: formData.get("currentpassword"),

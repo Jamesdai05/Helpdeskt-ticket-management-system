@@ -46,7 +46,8 @@ const RegisterForm = () => {
                         id="name"
                         autoComplete="name"
                         className="input"/>
-                </div>
+          </div>
+          {state.errors?.name &&(<p className="text-sm text-red-500">{state.errors}</p>)}
                 <div className="form-group space-y-2">
                     <label htmlFor="email" className="label">Email</label>
                     <input
