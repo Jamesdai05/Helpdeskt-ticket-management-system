@@ -6,6 +6,8 @@ import { logEvent } from "@/utils/sentry";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "next/navigation";
+import { getRetryAfter, recordFailure, releaseAttempt, resetFailures } from "@/lib/rateLimit";
+import { getClientIp } from "@/lib/clientIp";
 import { changePasswordSchema, loginSchema, RegisterFormData, changePasswordData,registrationSchema,LoginFormData } from "@/lib/data/user.schema";
 import z from "zod";
 
@@ -94,6 +96,16 @@ const logOut = async (): Promise<never> => {
   redirect("/login?logout=success");
 };
 
+// Failed-login limits: per account (stops guessing one user's password)
+// and per IP (stops one client spraying many accounts).
+const LOGIN_EMAIL_LIMIT = { max: 5, windowMs: 15 * 60 * 1000 };
+const LOGIN_IP_LIMIT = { max: 20, windowMs: 15 * 60 * 1000 };
+
+// Compared against when the email doesn't exist, so an unknown email takes as long as a
+// wrong password (no timing leak) and costs the same bcrypt work. A cost-10 hash of random
+// bytes nobody knows; keep its cost equal to the bcrypt.hash(..., 10) calls in this file.
+const DUMMY_PASSWORD_HASH = "$2b$10$aj0Q9m3nsM3qDnDld9qAoOyuFQVM1vxu3ahXKabBT6OQ0UOSi76C2";
+
 const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData): Promise<Response<LoginFormData>> => {
 
   // validation with zod
@@ -116,6 +128,32 @@ const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData)
 
   const { email, password } = result.data;
 
+  const emailKey = `login:email:${email}`;
+  // null when no trusted IP is available: skip the per-IP limit rather than lumping
+  // every such client into one shared bucket (the per-email limit still applies).
+  const clientIp = await getClientIp();
+  const ipKey = clientIp ? `login:ip:${clientIp}` : null;
+
+  const retryAfter = Math.max(
+    getRetryAfter(emailKey, LOGIN_EMAIL_LIMIT),
+    ipKey ? getRetryAfter(ipKey, LOGIN_IP_LIMIT) : 0,
+  );
+  if (retryAfter > 0) {
+    logEvent("Login rate limited", "auth", {}, "warning");
+    const minutes = Math.ceil(retryAfter / 60);
+    return {
+      success: false,
+      message: `Too many failed login attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+    };
+  }
+
+  // Reserve the attempt BEFORE any await. The check above and these records run
+  // synchronously together, so concurrent requests can't all slip past the limit
+  // while bcrypt is still running. Released again below if it wasn't a failed guess.
+  recordFailure(emailKey, LOGIN_EMAIL_LIMIT);
+  if (ipKey) recordFailure(ipKey, LOGIN_IP_LIMIT);
+  let attemptReleased = false;
+
   try {
     const user = await prisma.user.findUnique({
       where: { email },
@@ -125,10 +163,20 @@ const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData)
       }
     });
 
-    if (!user || !(await bcrypt.compare(password,user.password))) {
-      logEvent("User not found", "auth", {}, "warning");
+    // always run bcrypt, even when the user doesn't exist
+    const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_PASSWORD_HASH);
+
+    if (!user || !passwordMatches) {
+      // the reserved attempt stays counted as a failure
+      logEvent("Login failed: invalid credentials", "auth", {}, "warning");
       return { success: false, message: "Invalid email or password" };
     }
+
+    // correct password: clear this account's failures and give back the IP slot
+    // (earlier IP failures are left to expire)
+    resetFailures(emailKey);
+    if (ipKey) releaseAttempt(ipKey);
+    attemptReleased = true;
 
     const token = await signAuthToken({ payload: { userId: user.id } });
 
@@ -139,6 +187,11 @@ const userLogIn = async (prevState: Response<LoginFormData>, formData: FormData)
     logEvent("Log In successfully", "auth", { userId: user.id }, "info");
     return { success: true, message: "Log in successfully!" };
   } catch (error) {
+    // A server error isn't a wrong guess, so don't count it against the user.
+    if (!attemptReleased) {
+      releaseAttempt(emailKey);
+      if (ipKey) releaseAttempt(ipKey);
+    }
     logEvent("Login error occurred", "auth", {}, "error", error);
     return { success: false, message: "Error during log in!" };
   }
